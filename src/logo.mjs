@@ -12,18 +12,18 @@ const L = { // inside a 62x84 plate
   А: 'M10.5 67 31 19 51.5 67M18 53.5H44',
   Б: 'M47 20.5H15.5V63.5H34A12 12 0 0 0 34 39.5H15.5',
 };
-export const LOGO = { w: 465, h: 84 };
-const PX = [263, 333, 403];
+export const LOGO = { w: 452, h: 84 };
+const PX = [248, 319, 390];
 const letters = Object.keys(W).map(k => `<path transform="translate(${X[k]} 9)" d="${W[k]}"/>`).join('');
-const plates = PX.map(x => `<rect x="${x}" width="62" height="84" rx="6"/>`).join('');
+const plates = PX.map(x => `<rect x="${x + 1}" y="1" width="60" height="82" rx="6"/>`).join('');
 const inner = Object.keys(L).map((k, i) => `<path transform="translate(${PX[i]} 0)" d="${L[k]}"/>`).join('');
 
-export function logoSvg({ cls = 'wordmark', face = '#fff', side = '#4a4358', plate = '#8a2eff', plateSide = '#5312a8', attrs = 'role="img" aria-label="ВертЛаб"' } = {}) {
+export function logoSvg({ cls = 'wordmark', face = '#fff', side = '#34343b', plate = '#000', edge = '#6b6b75', plateSide = '#a9a9b4', attrs = 'role="img" aria-label="ВертЛаб"' } = {}) {
   const g = (d, c, w, dy) => `<g transform="translate(0 ${dy})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGO.w} ${LOGO.h}" class="${cls}" ${attrs}>${[7, 5, 3, 1.5].map(y => g(letters, side, 13, y)).join('')}${g(letters, face, 13, 0)}<g fill="${plate}">${plates}</g>${[4, 2].map(y => g(inner, plateSide, 9.5, y)).join('')}${g(inner, face, 9.5, 0)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGO.w} ${LOGO.h}" class="${cls}" ${attrs}>${[7, 5, 3, 1.5].map(y => g(letters, side, 13, y)).join('')}${g(letters, face, 13, 0)}<g fill="${plate}" stroke="${edge}" stroke-width="2">${plates}</g>${[4, 2].map(y => g(inner, plateSide, 9.5, y)).join('')}${g(inner, face, 9.5, 0)}</svg>`;
 }
 // Square app icon: the first letter of the sign on a plate
 export const iconSvg = () => {
   const p = (c, y) => `<path transform="translate(0 ${y})" d="${W.В}" stroke="${c}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#8a2eff"/><g transform="translate(14.2 9.6) scale(.68)" fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">${[7, 5, 3, 1.5].map(y => p('#5312a8', y)).join('')}${p('#fff', 0)}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#000"/><g transform="translate(14.2 9.6) scale(.68)" fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">${[7, 5, 3, 1.5].map(y => p('#4a4a53', y)).join('')}${p('#fff', 0)}</g></svg>`;
 };

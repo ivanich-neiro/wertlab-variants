@@ -71,7 +71,7 @@ const html = `<!doctype html>
 <meta property="og:title" content="ВертЛаб — автосервис премиум-класса в Ижевске"><meta property="og:description" content="BMW, Lixiang, Zeekr и Mercedes-Benz. Диагностика, ТО и ремонт. Запись онлайн и в Telegram.">
 <meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png?v=2">
+<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png?v=3">
 <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-cyrillic.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
 <link rel="preload" as="image" href="img/hero-1200.webp" imagesrcset="img/hero-600.webp 600w, img/hero-900.webp 900w, img/hero-1200.webp 1200w" imagesizes="(max-width:760px) 92vw, (max-width:1100px) 100vw, 560px" fetchpriority="high">
 <style>${css}</style>
