@@ -204,7 +204,7 @@ function done(id, d) {
 $('[data-map]').addEventListener('click', function () {
   const f = document.createElement('iframe');
   f.src = 'https://yandex.ru/map-widget/v1/?ll=53.226512%2C56.882068&z=16&pt=53.226512%2C56.882068%2Cpm2vlm&lang=ru_RU';
-  f.title = 'WERTlab на карте'; f.loading = 'lazy'; f.allowFullscreen = true;
+  f.title = 'ВертЛаб на карте'; f.loading = 'lazy'; f.allowFullscreen = true;
   this.replaceWith(f);
 });
 })();

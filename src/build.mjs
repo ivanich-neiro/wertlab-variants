@@ -10,6 +10,7 @@ const cfg = JSON.parse(fs.readFileSync(path.join(root, 'src', 'config.json'), 'u
 const API = process.env.WL_API ?? cfg.api ?? '';
 const SITE = cfg.site;
 const v = Date.now().toString(36);
+const css = fs.readFileSync(path.join(root, 'site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n+/g, '');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const G = id => groups.find(g => g.id === id);
 
@@ -29,15 +30,14 @@ const I = {
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
 };
 const pic = (name, widths, alt, sizes, { lazy = true, cls = '' } = {}) => {
-  const [a, b] = widths;
-  return `<img src="img/${name}-${a}.webp" srcset="img/${name}-${a}.webp ${a}w, img/${name}-${b}.webp ${b}w" sizes="${sizes}" alt="${esc(alt)}" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'} ${cls ? `class="${cls}"` : ''}>`;
+  return `<img src="img/${name}-${widths[0]}.webp" srcset="${widths.map(w => `img/${name}-${w}.webp ${w}w`).join(', ')}" sizes="${sizes}" alt="${esc(alt)}" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'} ${cls ? `class="${cls}"` : ''}>`;
 };
 
 const tiles = [
-  { cat: 'maintenance', img: 'service-maintenance', name: 'Плановое обслуживание', text: 'Масло, фильтры, свечи и технические жидкости по регламенту вашей модели.', alt: 'Мастер обслуживает BMW 5 серии на подъёмнике' },
-  { cat: 'engine', img: 'service-engine', name: 'Двигатель и АКПП', text: 'Цепь и ремень ГРМ, капитальный ремонт, АКПП, МКПП и редукторы.', alt: 'Автомобили BMW на постах ремонта' },
-  { cat: 'suspension', img: 'service-suspension', name: 'Ходовая и развал-схождение', text: 'Подвеска, рулевое управление, тормоза и геометрия колёс.', alt: 'Стенд развал-схождения' },
-  { cat: 'diagnostics', img: 'service-diagnostics', name: 'Диагностика и электрика', text: 'Компьютерная диагностика, поиск неисправностей, проверка перед покупкой.', alt: 'Диагностика автомобиля на подъёмнике' },
+  { cat: 'maintenance', img: 'service-maintenance', w: [800, 1200], name: 'Плановое обслуживание', text: 'Масло, фильтры, свечи и технические жидкости по регламенту вашей модели.', alt: 'Мастер заливает масло BMW TwinPower Turbo в двигатель' },
+  { cat: 'engine', img: 'service-engine', w: [800, 1400], name: 'Двигатель и АКПП', text: 'Цепь и ремень ГРМ, капитальный ремонт, АКПП, МКПП и редукторы.', alt: 'BMW X5 с открытым капотом на ремонте двигателя' },
+  { cat: 'suspension', img: 'service-suspension', w: [800, 1200], name: 'Ходовая и развал-схождение', text: 'Подвеска, рулевое управление, тормоза и геометрия колёс.', alt: 'Мастер снимает тормозной суппорт BMW' },
+  { cat: 'diagnostics', img: 'service-diagnostics', w: [800, 960], name: 'Диагностика и электрика', text: 'Компьютерная диагностика, поиск неисправностей, проверка перед покупкой.', alt: 'Компьютерная диагностика BMW с ноутбуком в салоне' },
 ];
 
 const nav = [['#services', 'Услуги'], ['#prices', 'Цены'], ['#process', 'Как работаем'], ['#studio', 'Сервис'], ['#contacts', 'Контакты']];
@@ -48,11 +48,12 @@ const priceGroup = (g, i) => `<div class="pl-group" id="pl-${g.id}" role="tabpan
 <p class="pl-when"><b>Когда обращаться.</b> ${g.when}</p></div>`;
 
 const ld = {
-  '@context': 'https://schema.org', '@type': 'AutoRepair', name: C.name, url: SITE, image: SITE + 'img/og.jpg', telephone: C.phone,
-  address: { '@type': 'PostalAddress', streetAddress: 'ул. Буммашевская, 3а', addressLocality: 'Ижевск', addressRegion: 'Удмуртская Республика', addressCountry: 'RU' },
+  '@context': 'https://schema.org', '@type': 'AutoRepair', '@id': SITE + '#org', name: C.name, alternateName: ['Верт Лаб', 'WERTlab'], url: SITE, logo: SITE + 'img/icon-180.png', image: [SITE + 'img/og.jpg', SITE + 'img/studio-workshop-1400.webp', SITE + 'img/studio-lounge-1400.webp'], description: 'Автосервис в Ижевске: обслуживание, ремонт и дооснащение BMW, а также Lixiang, Zeekr и Mercedes-Benz.', currenciesAccepted: 'RUB', areaServed: { '@type': 'City', name: 'Ижевск' }, hasMap: C.yandex, telephone: C.phone,
+  address: { '@type': 'PostalAddress', streetAddress: 'ул. Буммашевская, 3а', addressLocality: 'Ижевск', addressRegion: 'Удмуртская Республика', postalCode: '426039', addressCountry: 'RU' },
   geo: { '@type': 'GeoCoordinates', latitude: C.lat, longitude: C.lon },
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '19:00' }],
-  priceRange: '₽₽₽', brand: C.brands.map(name => ({ '@type': 'Brand', name })), sameAs: [C.map2gis],
+  priceRange: '₽₽₽', brand: C.brands.map(name => ({ '@type': 'Brand', name })), sameAs: [C.map2gis, C.yandex, C.bot],
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Услуги автосервиса', itemListElement: groups.map(g => ({ '@type': 'OfferCatalog', name: g.name, itemListElement: g.items.map(([n, p, x]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n }, priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'RUB', ...(x ? { price: p } : { minPrice: p }) } })) })) },
 };
 
 const html = `<!doctype html>
@@ -60,8 +61,8 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ВертЛаб — автосервис BMW премиум-класса в Ижевске</title>
-<meta name="description" content="Обслуживание и ремонт BMW, Lixiang, Zeekr и Mercedes-Benz в Ижевске. Диагностика до начала ремонта, смета согласуется заранее. Буммашевская, 3а.">
+<title>Автосервис BMW в Ижевске — ВертЛаб: ремонт и обслуживание</title>
+<meta name="description" content="Ремонт и обслуживание BMW, Lixiang, Zeekr и Mercedes-Benz в Ижевске: ТО от 3 000 ₽, диагностика от 1 800 ₽, АКПП, двигатель, подвеска. Видеоотчёт о каждом этапе. Буммашевская, 3а.">
 <meta name="theme-color" content="#09090c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="${SITE}">
@@ -70,11 +71,10 @@ const html = `<!doctype html>
 <meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png?v=2">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Jost:wght@600&display=swap">
-<link rel="preload" as="image" href="img/hero-1200.webp" imagesrcset="img/hero-600.webp 600w, img/hero-1200.webp 1200w" imagesizes="(max-width:1100px) 100vw, 560px" fetchpriority="high">
-<link rel="stylesheet" href="site.css?v=${v}">
-<script>if(!/[?&]static\b/.test(location.search))document.documentElement.classList.add('js');if(/tgWebApp/.test(location.hash+location.search)){document.documentElement.classList.add('tg');document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>')}</script>
+<link rel="preload" as="font" type="font/woff2" href="fonts/manrope-cyrillic.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
+<link rel="preload" as="image" href="img/hero-1200.webp" imagesrcset="img/hero-600.webp 600w, img/hero-900.webp 900w, img/hero-1200.webp 1200w" imagesizes="(max-width:760px) 92vw, (max-width:1100px) 100vw, 560px" fetchpriority="high">
+<style>${css}</style>
+<script>if(!/[?&]static\\b/.test(location.search))document.documentElement.classList.add('js');if(/tgWebApp/.test(location.hash+location.search)){document.documentElement.classList.add('tg');document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>')}</script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -98,10 +98,10 @@ const html = `<!doctype html>
 <div class="hero-copy">
 <p class="status rv" data-status><i></i><span>${C.hoursText}</span></p>
 <h1 class="rv">Автосервис<br><em>премиум-класса</em></h1>
-<p class="lead rv">Обслуживание и ремонт BMW, Lixiang, Zeekr и Mercedes-Benz в Ижевске</p>
+<p class="lead rv">Обслуживание и ремонт BMW, Lixiang, Zeekr и Mercedes-Benz в&nbsp;Ижевске</p>
 <div class="actions rv"><a class="btn" href="#booking"><span>Записаться на сервис</span>${I.arrow}</a><a class="btn btn-ghost" href="#prices"><span>Цены на работы</span></a></div>
 </div>
-<figure class="hero-photo">${pic('hero', [600, 1200], 'Чёрный BMW 5 серии с номером ВЕРТЛАБ 18', '(max-width:1100px) 100vw, 560px', { lazy: false })}<span class="plate" aria-hidden="true"><span class="pl-main">ВЕРТЛАБ</span><span class="pl-reg"><b>18</b><small>RUS<i></i></small></span></span></figure>
+<figure class="hero-photo">${pic('hero', [600, 900, 1200], 'Чёрный BMW 5 серии с номером ВЕРТЛАБ 18', '(max-width:760px) 92vw, (max-width:1100px) 100vw, 560px', { lazy: false })}</figure>
 </div>
 <div class="wrap hero-bar"><ul class="feats">
 <li>${I.scan}<span><b>Диагностика</b>до начала ремонта</span></li>
@@ -111,7 +111,7 @@ const html = `<!doctype html>
 </section>
 
 <section class="intro section"><div class="wrap intro-grid">
-<div class="about rv"><p class="statement">ВертЛаб — сервис, где <em>BMW</em> — основная специализация.</p>
+<div class="about rv"><h2 class="statement">ВертЛаб — сервис, где <em>BMW</em> — основная специализация.</h2>
 <p>Специфика нашей работы — честность, качество и прозрачность работ. Каждый этап ремонта сопровождается видеоотчётом в мессенджер.</p>
 <p>Мы также обслуживаем Lixiang, Zeekr, Mercedes-Benz и знаем, как устроены эти автомобили.</p></div>
 <dl class="facts rv"><div><dt>10+ лет</dt><dd>опыта команды в ремонте автомобилей</dd></div><div><dt>4 марки</dt><dd>в постоянной работе, BMW — основная</dd></div><div><dt>${C.rating.value}</dt><dd><a href="${C.map2gis}" target="_blank" rel="noopener">рейтинг на ${C.rating.source}</a> по ${C.rating.count} отзывам</dd></div></dl>
@@ -121,7 +121,7 @@ const html = `<!doctype html>
 
 <section class="section" id="services"><div class="wrap">
 <div class="head rv"><h2>Чем мы <em>занимаемся</em></h2><p>Каждое направление начинается с диагностики. Работы и запчасти согласуем заранее.</p></div>
-<div class="tiles">${tiles.map((x, i) => `<a class="tile t${i} rv" href="#prices" data-cat="${x.cat}"><figure class="ph">${pic(x.img, [720, 1440], x.alt, i % 3 === 0 ? '(max-width:760px) 100vw, (max-width:1100px) 50vw, 58vw' : '(max-width:760px) 100vw, (max-width:1100px) 50vw, 42vw')}</figure>
+<div class="tiles">${tiles.map((x, i) => `<a class="tile t${i} rv" href="#prices" data-cat="${x.cat}"><figure class="ph">${pic(x.img, x.w, x.alt, i % 3 === 0 ? '(max-width:760px) 88vw, (max-width:1100px) 48vw, 55vw' : '(max-width:760px) 88vw, (max-width:1100px) 48vw, 38vw')}</figure>
 <div class="tile-body"><h3>${x.name}</h3><p>${x.text}</p><span class="tile-foot"><b>от ${money(minPrice(G(x.cat)))}</b><span class="tile-go"><span>Цены и запись</span><i>${I.arrow}</i></span></span></div></a>`).join('')}</div>
 <p class="statement focus rv">Мы занимаемся обслуживанием, ремонтом и дооснащением автомобилей <em>BMW</em>, включая электронику, ходовую часть, двигатели, АКПП и развал-схождение.</p>
 </div></section>
@@ -149,10 +149,14 @@ const html = `<!doctype html>
 <section class="section" id="studio"><div class="wrap">
 <div class="head rv"><h2>Сервис <em>изнутри</em></h2><p>Пока идёт работа, можно подождать в клиентской зоне с кофе и Wi-Fi.</p></div>
 <div class="mosaic">
-<figure class="ph m1 rv">${pic('studio-lounge', [720, 1440], 'Клиентская зона ВертЛаб', '(max-width:760px) 100vw, 58vw')}<figcaption>Клиентская зона</figcaption></figure>
-<figure class="ph m2 rv">${pic('studio-workshop', [600, 1080], 'Рабочие посты с подъёмниками', '(max-width:760px) 50vw, 42vw')}<figcaption>Рабочие посты</figcaption></figure>
-<figure class="ph m3 rv">${pic('studio-waiting', [720, 1440], 'Зона ожидания', '(max-width:760px) 50vw, 42vw')}<figcaption>Зона ожидания</figcaption></figure>
-<figure class="ph m4 rv">${pic('studio-sign', [720, 1440], 'Вывеска ВертЛаб на здании, Буммашевская, 3а', '(max-width:760px) 100vw, 58vw')}<figcaption>Буммашевская, 3а</figcaption></figure>
+${[['m1', 'studio-workshop', [800, 1400], 'Белый BMW X7 на подъёмнике и чёрный BMW X5 с открытым капотом в цехе ВертЛаб', 'Рабочая зона', 58],
+  ['m2', 'studio-x7', [600, 1080], 'Передняя часть белого BMW X7 в автосервисе ВертЛаб', 'BMW X7 на обслуживании', 42],
+  ['m3', 'studio-lounge', [800, 1400], 'Клиентская зона ВертЛаб с диваном', 'Клиентская зона', 33],
+  ['m4', 'studio-wall', [800, 1200], 'Постеры с автомобилями BMW на стене', 'BMW и на стенах', 33],
+  ['m5', 'studio-coffee', [800, 1200], 'Кофемашина в клиентской зоне', 'Кофе, пока ждёте', 33],
+  ['m6', 'studio-posts', [800, 1400], 'BMW X6 на посту ремонта, тележка с инструментом', 'Посты ремонта', 42],
+  ['m7', 'studio-sign', [720, 1440], 'Вывеска ВертЛаб на здании, Буммашевская, 3а', 'Буммашевская, 3а', 58]]
+  .map(([c, n, w, alt, cap, vw]) => `<figure class="ph ${c} rv">${pic(n, w, alt, `(max-width:760px) ${/m[2456]/.test(c) ? 50 : 100}vw, ${vw}vw`)}<figcaption>${cap}</figcaption></figure>`).join('\n')}
 </div></div></section>
 
 <section class="section book" id="booking"><div class="wrap book-grid">
@@ -193,9 +197,9 @@ const html = `<!doctype html>
 
 <footer class="foot"><div class="wrap"><div class="foot-grid">
 <a href="#top" class="brand foot-logo" aria-label="ВертЛаб, наверх">${logo()}</a>
-<div><h4>Контакты</h4><p><a href="tel:${C.phone}">${C.phoneText}</a><a href="${C.map2gis}" target="_blank" rel="noopener">${C.city}, Буммашевская, 3а</a><span>${C.hoursText}</span></p></div>
-<div><h4>Разделы</h4><p>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></div>
-<div><h4>Марки</h4><p>${C.brands.join(', ')}</p></div></div>
+<div><h3>Контакты</h3><p><a href="tel:${C.phone}">${C.phoneText}</a><a href="${C.map2gis}" target="_blank" rel="noopener">${C.city}, Буммашевская, 3а</a><span>${C.hoursText}</span></p></div>
+<div><h3>Разделы</h3><p>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></div>
+<div><h3>Марки</h3><p>${C.brands.join(', ')}</p></div></div>
 <div class="foot-base"><span>© ${new Date().getFullYear()} ВертЛаб</span><span>Цены на сайте предварительные и не являются публичной офертой</span></div></div></footer>
 
 <div class="dock" id="dock"><a class="btn btn-ghost" href="tel:${C.phone}">${I.phone}<span>Позвонить</span></a><a class="btn" href="#booking"><span>Записаться</span></a></div>
@@ -206,4 +210,9 @@ const html = `<!doctype html>
 `;
 fs.writeFileSync(path.join(root, 'index.html'), html);
 fs.writeFileSync(path.join(root, 'favicon.svg'), iconSvg());
+const imgs = [...new Set([...html.matchAll(/<img src="(img\/[a-z0-9-]+)-\d+\.webp" srcset="[^"]*?(\d+)w" /g)].map(m => `${m[1]}-${m[2]}.webp`))];
+fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${SITE}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod>${imgs.map(i => `<image:image><image:loc>${SITE}${i}</image:loc></image:image>`).join('')}</url></urlset>
+`);
+fs.writeFileSync(path.join(root, '404.html'), `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Страница не найдена — ВертЛаб</title><base href="${SITE}"><link rel="icon" href="favicon.svg" type="image/svg+xml"><style>${css}.nf{min-height:100svh;display:grid;place-content:center;justify-items:start;gap:24px;padding:24px}.nf .wordmark{width:200px}.nf h1{font-size:clamp(36px,7vw,64px)}</style></head><body><main class="nf">${logo()}<h1>Такой страницы нет</h1><p class="lead">Цены, запись и адрес автосервиса есть на главной.</p><a class="btn" href="${SITE}"><span>На главную</span>${I.arrow}</a></main></body></html>`);
 console.log('index.html', html.length, 'bytes; api =', API || '(none)');

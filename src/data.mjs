@@ -12,6 +12,7 @@ export const company = {
   lat: 56.882068,
   lon: 53.226512,
   map2gis: 'https://2gis.ru/izhevsk/firm/70000001037240729',
+  yandex: 'https://yandex.ru/maps/org/vertlab/127759247037/',
   mapYandex: 'https://yandex.ru/maps/?rtext=~56.882068%2C53.226512&rtt=auto',
   // Monday = 1 ... Sunday = 7; Izhevsk time is UTC+4
   hours: { 1: [9, 19], 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 19] },
