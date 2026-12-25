@@ -77,11 +77,11 @@ if ('IntersectionObserver' in window) {
 /* prices */
 let tabs = $$('.pl-tab'); const q = $('#pl-q'), results = $('#pl-results');
 function setCat(id, focus, quiet) {
-  tabs.forEach(b => { const on = b.dataset.cat === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !quiet) { focus && b.focus(); b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } });
+  tabs.forEach(b => { const on = b.dataset.cat === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && !quiet) focus && b.focus(); });
   $$('.pl-group[data-group]').forEach(g => { const on = g.dataset.group === id; g.hidden = !on; if (on) { g.classList.remove('swap'); void g.offsetWidth; g.classList.add('swap'); } });
   results.hidden = true; if (q.value) q.value = '';
 }
-$('.pl-tabs').addEventListener('click', e => { const b = e.target.closest('.pl-tab'); b && setCat(b.dataset.cat); });
+$('.pl-tabs').addEventListener('click', e => { const b = e.target.closest('.pl-tab'); if (!b) return; setCat(b.dataset.cat); if (matchMedia('(max-width:760px)').matches) $('#pl-' + CSS.escape(b.dataset.cat)).scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 $('.pl-tabs').addEventListener('keydown', e => {
   const i = tabs.findIndex(b => b.getAttribute('aria-selected') === 'true'), k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (k) { e.preventDefault(); setCat(tabs[(i + k + tabs.length) % tabs.length].dataset.cat, true); }
