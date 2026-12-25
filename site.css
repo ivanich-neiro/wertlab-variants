@@ -97,9 +97,8 @@ h2{font-size:clamp(34px,4.2vw,62px);line-height:1.04}
 .hero .lead{margin-top:28px}
 .hero em{white-space:nowrap}
 .js .hero h1.rv{transition-delay:.08s}.js .hero .lead.rv{transition-delay:.18s}.js .hero .actions.rv{transition-delay:.28s}
-/* Optical correction for the winter facade only. Keep both cars inside the frame. */
-.hero-photo{position:relative;width:100%;aspect-ratio:3/2;border-radius:var(--r);overflow:hidden;box-shadow:0 40px 100px -50px #8a2eff55,0 0 0 1px #ffffff14}
-.hero-photo img{position:absolute;inset:0;width:100%;height:112.5%;transform:scaleY(.888889);transform-origin:top;object-fit:cover;animation:photoIn 1.4s var(--ease) both}
+.hero-photo{width:100%;border-radius:var(--r);overflow:hidden;box-shadow:0 24px 60px -32px #0009,0 0 0 1px #ffffff14}
+.hero-photo img{display:block;width:100%;height:auto;aspect-ratio:auto 1250/740;animation:photoIn 1.4s var(--ease) both}
 @keyframes photoIn{from{opacity:0}}
 .hero-bar{display:flex;align-items:center;flex-wrap:wrap;gap:24px 48px;padding:24px 0 28px;border-top:1px solid var(--line);font-size:15px;color:#fafafab8}
 .feats{display:flex;gap:24px 48px;flex-wrap:wrap}
@@ -300,8 +299,6 @@ h2{font-size:clamp(34px,4.2vw,62px);line-height:1.04}
 .burger{display:grid}
 .hero-grid,.intro-grid,.book-grid,.contacts-grid{grid-template-columns:minmax(0,1fr);gap:56px}
 .hero-grid{gap:40px}
-.hero-photo{aspect-ratio:16/9}
-.hero-photo img{object-position:center 56%}
 .head{grid-template-columns:1fr;gap:18px}
 .mosaic{grid-template-rows:480px 240px 360px 420px}
 .m6,.m7{grid-column:1/-1}
@@ -332,8 +329,6 @@ h1{font-size:clamp(40px,11vw,54px)}
 .lead{font-size:17px}
 .status{margin-bottom:20px}
 .hero-grid{padding:20px 0 32px;gap:32px}
-.hero-photo{aspect-ratio:3/2}
-.hero-photo img{object-position:center}
 .actions{flex-direction:column;align-items:stretch;margin-top:32px}
 .actions .btn{width:100%}
 .hero-bar{gap:18px;padding:20px 0 24px}

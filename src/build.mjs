@@ -33,9 +33,9 @@ const pic = (name, widths, alt, sizes, { lazy = true, cls = '' } = {}) => {
   return `<img src="img/${name}-${widths[0]}.webp" srcset="${widths.map(w => `img/${name}-${w}.webp ${w}w`).join(', ')}" sizes="${sizes}" alt="${esc(alt)}" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'} ${cls ? `class="${cls}"` : ''}>`;
 };
 
-const facade = 'facade-winter';
-const facadeWidths = [640, 960, 1448];
-const facadeAlt = 'Зимний фасад ВертЛаб на Буммашевской, 3а. Два BMW перед воротами и вход справа';
+const facade = 'studio-facade';
+const facadeWidths = [800, 1250];
+const facadeAlt = 'ВертЛаб на Буммашевской, 3а. Вход справа от ворот, у ограждения припаркованы автомобили';
 const heroSizes = '(max-width:760px) calc(100vw - 32px), (max-width:1100px) calc(100vw - 64px), min(46vw, 710px)';
 const tiles = [
   { cat: 'maintenance', img: 'service-maintenance', w: [800, 1200], name: 'Плановое обслуживание', text: 'Масло, фильтры, свечи и технические жидкости по регламенту вашей модели.', alt: 'Мастер заливает масло BMW TwinPower Turbo в двигатель' },
@@ -73,11 +73,11 @@ const html = `<!doctype html>
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="ВертЛаб">
 <meta property="og:title" content="ВертЛаб — автосервис премиум-класса в Ижевске"><meta property="og:description" content="BMW, Lixiang, Zeekr и Mercedes-Benz. Диагностика, ТО и ремонт. Запись онлайн и в Telegram.">
-<meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg?v=4"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png?v=3">
 <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-cyrillic.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
-<link rel="preload" as="image" href="img/${facade}-1448.webp" imagesrcset="${facadeWidths.map(w => `img/${facade}-${w}.webp ${w}w`).join(', ')}" imagesizes="${heroSizes}" fetchpriority="high">
+<link rel="preload" as="image" href="img/${facade}-${facadeWidths.at(-1)}.webp" imagesrcset="${facadeWidths.map(w => `img/${facade}-${w}.webp ${w}w`).join(', ')}" imagesizes="${heroSizes}" fetchpriority="high">
 <style>${css}</style>
 <script>if(!/[?&]static\\b/.test(location.search))document.documentElement.classList.add('js');if(/tgWebApp/.test(location.hash+location.search)){document.documentElement.classList.add('tg');document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>')}</script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
