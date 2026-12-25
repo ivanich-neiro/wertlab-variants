@@ -33,6 +33,10 @@ const pic = (name, widths, alt, sizes, { lazy = true, cls = '' } = {}) => {
   return `<img src="img/${name}-${widths[0]}.webp" srcset="${widths.map(w => `img/${name}-${w}.webp ${w}w`).join(', ')}" sizes="${sizes}" alt="${esc(alt)}" ${lazy ? 'loading="lazy" decoding="async"' : 'fetchpriority="high"'} ${cls ? `class="${cls}"` : ''}>`;
 };
 
+const facade = 'facade-winter';
+const facadeWidths = [640, 960, 1448];
+const facadeAlt = 'Зимний фасад ВертЛаб на Буммашевской, 3а. Два BMW перед воротами и вход справа';
+const heroSizes = '(max-width:760px) calc(100vw - 32px), (max-width:1100px) calc(100vw - 64px), min(46vw, 710px)';
 const tiles = [
   { cat: 'maintenance', img: 'service-maintenance', w: [800, 1200], name: 'Плановое обслуживание', text: 'Масло, фильтры, свечи и технические жидкости по регламенту вашей модели.', alt: 'Мастер заливает масло BMW TwinPower Turbo в двигатель' },
   { cat: 'engine', img: 'service-engine', w: [800, 1400], name: 'Двигатель и АКПП', text: 'Цепь и ремень ГРМ, капитальный ремонт, АКПП, МКПП и редукторы.', alt: 'BMW X5 с открытым капотом на ремонте двигателя' },
@@ -69,11 +73,11 @@ const html = `<!doctype html>
 <link rel="canonical" href="${SITE}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="ВертЛаб">
 <meta property="og:title" content="ВертЛаб — автосервис премиум-класса в Ижевске"><meta property="og:description" content="BMW, Lixiang, Zeekr и Mercedes-Benz. Диагностика, ТО и ремонт. Запись онлайн и в Telegram.">
-<meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png?v=3">
 <link rel="preload" as="font" type="font/woff2" href="fonts/manrope-cyrillic.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="fonts/manrope-latin.woff2" crossorigin>
-<link rel="preload" as="image" href="img/hero-1200.webp" imagesrcset="img/hero-600.webp 600w, img/hero-900.webp 900w, img/hero-1200.webp 1200w" imagesizes="(max-width:760px) 92vw, (max-width:1100px) 100vw, 560px" fetchpriority="high">
+<link rel="preload" as="image" href="img/${facade}-1448.webp" imagesrcset="${facadeWidths.map(w => `img/${facade}-${w}.webp ${w}w`).join(', ')}" imagesizes="${heroSizes}" fetchpriority="high">
 <style>${css}</style>
 <script>if(!/[?&]static\\b/.test(location.search))document.documentElement.classList.add('js');if(/tgWebApp/.test(location.hash+location.search)){document.documentElement.classList.add('tg');document.write('<script src="https://telegram.org/js/telegram-web-app.js"><\\/script>')}</script>
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -102,7 +106,7 @@ const html = `<!doctype html>
 <p class="lead rv">Обслуживание и ремонт BMW, Lixiang, Zeekr и Mercedes-Benz в&nbsp;Ижевске</p>
 <div class="actions rv"><a class="btn" href="#booking"><span>Записаться на сервис</span>${I.arrow}</a><a class="btn btn-ghost" href="#prices"><span>Цены на работы</span></a></div>
 </div>
-<figure class="hero-photo">${pic('hero', [600, 900, 1200], 'Чёрный BMW 5 серии с номером ВЕРТЛАБ 18', '(max-width:760px) 92vw, (max-width:1100px) 100vw, 560px', { lazy: false })}</figure>
+<figure class="hero-photo">${pic(facade, facadeWidths, facadeAlt, heroSizes, { lazy: false })}</figure>
 </div>
 <div class="wrap hero-bar"><ul class="feats">
 <li>${I.scan}<span><b>Диагностика</b>до начала ремонта</span></li>
@@ -156,7 +160,7 @@ ${[['m1', 'studio-workshop', [800, 1400], 'Белый BMW X7 на подъёмн
   ['m4', 'studio-alignment', [480, 720], 'Стенд развал-схождения Kraftwell у колеса автомобиля', 'Стенд развал-схождения', 33],
   ['m5', 'studio-coffee', [800, 1200], 'Кофемашина в клиентской зоне', 'Кофе, пока ждёте', 33],
   ['m6', 'studio-sign', [720, 1440], 'Вывеска ВертЛаб на здании, Буммашевская, 3а', 'Буммашевская, 3а', 50],
-  ['m7', 'studio-facade', [800, 1250], 'Здание автосервиса ВертЛаб: ворота, вход и парковка, у входа стоит BMW X5', 'Въезд и вход в сервис', 50]]
+  ['m7', facade, facadeWidths, facadeAlt, 'Въезд и вход в сервис', 50]]
   .map(([c, n, w, alt, cap, vw]) => `<figure class="ph ${c} rv">${pic(n, w, alt, `(max-width:760px) ${/m[45]/.test(c) ? 50 : 100}vw, ${vw}vw`)}<figcaption>${cap}</figcaption></figure>`).join('\n')}
 </div></div></section>
 
