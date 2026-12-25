@@ -18,13 +18,15 @@ if (tg) {
 /* Izhevsk time */
 const local = () => new Date(Date.now() + (WL.tz || 4) * 3600e3);
 const dow = d => ((d.getUTCDay() + 6) % 7) + 1;
+const M = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const hoursOn = d => { const iso = d.toISOString().slice(0, 10); return WL.off.includes(iso.slice(5)) && !WL.on.includes(iso) ? undefined : WL.hours[dow(d)]; };
 function openState() {
-  const n = local(), h = n.getUTCHours() + n.getUTCMinutes() / 60, t = WL.hours[dow(n)];
+  const n = local(), h = n.getUTCHours() + n.getUTCMinutes() / 60, t = hoursOn(n);
   if (t && h >= t[0] && h < t[1]) return { open: true, text: `Сейчас открыто до ${t[1]}:00` };
-  for (let i = 0; i < 8; i++) {
-    const x = new Date(n.getTime() + i * 864e5), w = WL.hours[dow(x)];
+  for (let i = 0; i < 15; i++) {
+    const x = new Date(n.getTime() + i * 864e5), w = hoursOn(x);
     if (!w || (i === 0 && h >= w[0])) continue;
-    const day = i === 0 ? 'сегодня' : i === 1 ? 'завтра' : ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу', 'в воскресенье'][dow(x) - 1];
+    const day = i === 0 ? 'сегодня' : i === 1 ? 'завтра' : i > 3 ? `${x.getUTCDate()} ${M[x.getUTCMonth()]}` : ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу', 'в воскресенье'][dow(x) - 1];
     return { open: false, text: `Сейчас закрыто, откроемся ${day} в ${w[0]}:00` };
   }
   return { open: false, text: '' };
@@ -142,9 +144,9 @@ form.work.addEventListener('input', () => { if (est.innerHTML) est.innerHTML = '
 
 // days & slots
 function days(n = 6) {
-  const out = [], now = local(), M = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'], W = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  const out = [], now = local(), W = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   for (let i = now.getUTCHours() >= 17 ? 1 : 0; out.length < n && i < 30; i++) {
-    const x = new Date(now.getTime() + i * 864e5), d = dow(x); if (!WL.hours[d]) continue;
+    const x = new Date(now.getTime() + i * 864e5), d = dow(x); if (!hoursOn(x)) continue;
     out.push({ iso: x.toISOString().slice(0, 10), label: (i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : W[d - 1]) + ', ' + x.getUTCDate() + ' ' + M[x.getUTCMonth()].slice(0, 3) + (M[x.getUTCMonth()].length > 4 ? '' : ''), full: (i === 0 ? 'сегодня' : i === 1 ? 'завтра' : W[d - 1]) + ', ' + x.getUTCDate() + ' ' + M[x.getUTCMonth()] });
   }
   return out;

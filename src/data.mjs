@@ -16,6 +16,9 @@ export const company = {
   mapYandex: 'https://yandex.ru/maps/?rtext=~56.882068%2C53.226512&rtt=auto',
   // Monday = 1 ... Sunday = 7; Izhevsk time is UTC+4
   hours: { 1: [9, 19], 2: [9, 19], 3: [9, 19], 4: [9, 19], 5: [9, 19] },
+  // Public holidays (MM-DD) are days off; openDates are exceptions when the service works on a holiday
+  holidays: ['01-01', '01-02', '01-03', '01-04', '01-05', '01-06', '01-07', '01-08', '02-23', '03-08', '05-01', '05-09', '06-12', '11-04'],
+  openDates: ['2027-01-05'],
   hoursText: 'Пн–Пт 9:00–19:00',
   tzOffset: 4,
   rating: { value: '4,9', count: 20, source: '2ГИС' },
@@ -50,13 +53,16 @@ export const findWork = name => { for (const g of groups) for (const i of g.item
 // Working-day helpers in Izhevsk time
 export function localNow(d = new Date()) { return new Date(d.getTime() + company.tzOffset * 3600e3); } // use getUTC* on the result
 export function isoDow(d) { return ((d.getUTCDay() + 6) % 7) + 1; }
+// Opening hours for a date from localNow(), undefined on days off
+export function hoursOn(d) { const iso = d.toISOString().slice(0, 10); return company.holidays.includes(iso.slice(5)) && !company.openDates.includes(iso) ? undefined : company.hours[isoDow(d)]; }
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 export function openState(d = new Date()) {
-  const n = localNow(d), h = n.getUTCHours() + n.getUTCMinutes() / 60, today = company.hours[isoDow(n)];
+  const n = localNow(d), h = n.getUTCHours() + n.getUTCMinutes() / 60, today = hoursOn(n);
   if (today && h >= today[0] && h < today[1]) return { open: true, text: `Открыто до ${today[1]}:00` };
-  for (let i = 0; i < 8; i++) {
-    const x = new Date(n.getTime() + i * 864e5), w = company.hours[isoDow(x)];
+  for (let i = 0; i < 15; i++) {
+    const x = new Date(n.getTime() + i * 864e5), w = hoursOn(x);
     if (!w || (i === 0 && h >= w[0])) continue;
-    const day = i === 0 ? 'сегодня' : i === 1 ? 'завтра' : ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу', 'в воскресенье'][isoDow(x) - 1];
+    const day = i === 0 ? 'сегодня' : i === 1 ? 'завтра' : i > 3 ? `${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]}` : ['в понедельник', 'во вторник', 'в среду', 'в четверг', 'в пятницу', 'в субботу', 'в воскресенье'][isoDow(x) - 1];
     return { open: false, text: `Откроемся ${day} в ${w[0]}:00` };
   }
   return { open: false, text: company.hoursText };
@@ -67,7 +73,7 @@ export function workingDays(n = 6, d = new Date()) {
   const lateToday = now.getUTCHours() >= 17;
   for (let i = lateToday ? 1 : 0; out.length < n && i < 30; i++) {
     const x = new Date(now.getTime() + i * 864e5), dow = isoDow(x);
-    if (!company.hours[dow]) continue;
+    if (!hoursOn(x)) continue;
     const dd = x.getUTCDate(), mm = x.getUTCMonth();
     out.push({ iso: x.toISOString().slice(0, 10), label: `${i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : W[dow - 1]}, ${dd} ${M[mm]}`, short: `${W[dow - 1]} ${String(dd).padStart(2, '0')}.${String(mm + 1).padStart(2, '0')}` });
   }

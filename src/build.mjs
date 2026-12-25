@@ -52,6 +52,7 @@ const ld = {
   address: { '@type': 'PostalAddress', streetAddress: 'ул. Буммашевская, 3а', addressLocality: 'Ижевск', addressRegion: 'Удмуртская Республика', postalCode: '426039', addressCountry: 'RU' },
   geo: { '@type': 'GeoCoordinates', latitude: C.lat, longitude: C.lon },
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '19:00' }],
+  specialOpeningHoursSpecification: [['2027-01-01', '2027-01-04'], ['2027-01-05', '2027-01-05', '09:00', '19:00'], ['2027-01-06', '2027-01-08']].map(([a, b, o = '00:00', c = '00:00']) => ({ '@type': 'OpeningHoursSpecification', validFrom: a, validThrough: b, opens: o, closes: c })),
   priceRange: '₽₽₽', brand: C.brands.map(name => ({ '@type': 'Brand', name })), sameAs: [C.map2gis, C.yandex, C.bot],
   hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Услуги автосервиса', itemListElement: groups.map(g => ({ '@type': 'OfferCatalog', name: g.name, itemListElement: g.items.map(([n, p, x]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n }, priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'RUB', ...(x ? { price: p } : { minPrice: p }) } })) })) },
 };
@@ -203,7 +204,7 @@ ${[['m1', 'studio-workshop', [800, 1400], 'Белый BMW X7 на подъёмн
 <div class="foot-base"><span>© ${new Date().getFullYear()} ВертЛаб</span><span>Цены на сайте предварительные и не являются публичной офертой</span></div></div></footer>
 
 <div class="dock" id="dock"><a class="btn btn-ghost" href="tel:${C.phone}">${I.phone}<span>Позвонить</span></a><a class="btn" href="#booking"><span>Записаться</span></a></div>
-<script>window.WL={api:${JSON.stringify(API)},groups:${JSON.stringify(groups.map(g => ({ id: g.id, short: g.short, name: g.name })))},hours:${JSON.stringify(C.hours)},tz:${C.tzOffset}}</script>
+<script>window.WL={api:${JSON.stringify(API)},groups:${JSON.stringify(groups.map(g => ({ id: g.id, short: g.short, name: g.name })))},hours:${JSON.stringify(C.hours)},off:${JSON.stringify(C.holidays)},on:${JSON.stringify(C.openDates)},tz:${C.tzOffset}}</script>
 <script src="site.js?v=${v}" defer></script>
 </body>
 </html>
