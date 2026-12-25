@@ -151,13 +151,12 @@ const html = `<!doctype html>
 <div class="head rv"><h2>Сервис <em>изнутри</em></h2><p>Пока идёт работа, можно подождать в клиентской зоне с кофе и Wi-Fi.</p></div>
 <div class="mosaic">
 ${[['m1', 'studio-workshop', [800, 1400], 'Белый BMW X7 на подъёмнике и чёрный BMW X5 с открытым капотом в цехе ВертЛаб', 'Рабочая зона', 58],
-  ['m2', 'studio-x7', [600, 1080], 'Передняя часть белого BMW X7 в автосервисе ВертЛаб', 'BMW X7 на обслуживании', 42],
+  ['m2', 'studio-posts', [800, 1400], 'BMW X6 на посту ремонта, тележка с инструментом', 'Посты ремонта', 60],
   ['m3', 'studio-lounge', [800, 1400], 'Клиентская зона ВертЛаб с диваном', 'Клиентская зона', 33],
   ['m4', 'studio-alignment', [480, 720], 'Стенд развал-схождения Kraftwell у колеса автомобиля', 'Стенд развал-схождения', 33],
   ['m5', 'studio-coffee', [800, 1200], 'Кофемашина в клиентской зоне', 'Кофе, пока ждёте', 33],
-  ['m6', 'studio-posts', [800, 1400], 'BMW X6 на посту ремонта, тележка с инструментом', 'Посты ремонта', 42],
-  ['m7', 'studio-sign', [720, 1440], 'Вывеска ВертЛаб на здании, Буммашевская, 3а', 'Буммашевская, 3а', 58]]
-  .map(([c, n, w, alt, cap, vw]) => `<figure class="ph ${c} rv">${pic(n, w, alt, `(max-width:760px) ${/m[2456]/.test(c) ? 50 : 100}vw, ${vw}vw`)}<figcaption>${cap}</figcaption></figure>`).join('\n')}
+  ['m6', 'studio-sign', [720, 1440], 'Вывеска ВертЛаб на здании, Буммашевская, 3а', 'Буммашевская, 3а', 100]]
+  .map(([c, n, w, alt, cap, vw]) => `<figure class="ph ${c} rv">${pic(n, w, alt, `(max-width:760px) ${/m[45]/.test(c) ? 50 : 100}vw, ${vw}vw`)}<figcaption>${cap}</figcaption></figure>`).join('\n')}
 </div></div></section>
 
 <section class="section book" id="booking"><div class="wrap book-grid">
