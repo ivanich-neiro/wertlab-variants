@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { company as C, groups, money, minPrice } from './data.mjs';
+import { company as C, groups, money, minPrice, priceText } from './data.mjs';
+import { logoSvg, iconSvg } from './logo.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const cfg = JSON.parse(fs.readFileSync(path.join(root, 'src', 'config.json'), 'utf8'));
@@ -12,7 +13,7 @@ const v = Date.now().toString(36);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const G = id => groups.find(g => g.id === id);
 
-const logo = (cls = '') => `<svg viewBox="0 0 244 62" role="img" aria-label="WERTlab" class="wordmark ${cls}"><text x="0" y="44" class="wert">WERT</text><g class="lab-blocks"><path d="M143 6 173 10 173 59 143 55Z"/><path d="M177 11 207 15 207 62 177 58Z"/><path d="M211 15 242 19 242 62 211 62Z"/></g><g class="lab-text"><text x="151" y="46">l</text><text x="181" y="50">a</text><text x="214" y="53">b</text></g></svg>`;
+const logo = () => logoSvg();
 const I = {
   arrow: '<svg class="arr" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 4.5 16.5 10 11 15.5"/></svg>',
   pin: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.7A7 7 0 0 0 5 9.3C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -34,8 +35,8 @@ const pic = (name, widths, alt, sizes, { lazy = true, cls = '' } = {}) => {
 
 const tiles = [
   { cat: 'maintenance', img: 'service-maintenance', name: 'Плановое обслуживание', text: 'Масло, фильтры, свечи и технические жидкости по регламенту вашей модели.', alt: 'Мастер обслуживает BMW 5 серии на подъёмнике' },
-  { cat: 'engine', img: 'service-engine', name: 'Двигатель и трансмиссия', text: 'ГРМ, течи, ремонт ГБЦ, АКПП и сцепление после точной диагностики.', alt: 'Автомобили BMW на постах ремонта' },
-  { cat: 'suspension', img: 'service-suspension', name: 'Ходовая и сход-развал', text: 'Подвеска, рулевое управление, тормоза и геометрия колёс.', alt: 'Стенд сход-развала' },
+  { cat: 'engine', img: 'service-engine', name: 'Двигатель и АКПП', text: 'Цепь и ремень ГРМ, капитальный ремонт, АКПП, МКПП и редукторы.', alt: 'Автомобили BMW на постах ремонта' },
+  { cat: 'suspension', img: 'service-suspension', name: 'Ходовая и развал-схождение', text: 'Подвеска, рулевое управление, тормоза и геометрия колёс.', alt: 'Стенд развал-схождения' },
   { cat: 'diagnostics', img: 'service-diagnostics', name: 'Диагностика и электрика', text: 'Компьютерная диагностика, поиск неисправностей, проверка перед покупкой.', alt: 'Диагностика автомобиля на подъёмнике' },
 ];
 
@@ -43,7 +44,7 @@ const nav = [['#services', 'Услуги'], ['#prices', 'Цены'], ['#process'
 
 const priceGroup = (g, i) => `<div class="pl-group" id="pl-${g.id}" role="tabpanel" aria-labelledby="tab-${g.id}" data-group="${g.id}" ${i ? 'hidden' : ''}>
 <div class="pl-head"><h3>${g.name}</h3><p>${g.intro}</p></div>
-<ul class="pl-rows">${g.items.map(([n, p]) => `<li><button type="button" class="pl-row" data-work="${esc(n)}" data-price="${p}" data-group-name="${esc(g.short)}"><span class="pl-name">${n}</span><span class="pl-price">от ${money(p)}</span>${I.arrow}</button></li>`).join('')}</ul>
+<ul class="pl-rows">${g.items.map(([n, p, x]) => `<li><button type="button" class="pl-row" data-work="${esc(n)}" data-price="${p}"${x ? ' data-exact' : ''} data-group-name="${esc(g.short)}"><span class="pl-name">${n}</span><span class="pl-price">${priceText(p, x)}</span>${I.arrow}</button></li>`).join('')}</ul>
 <p class="pl-when"><b>Когда обращаться.</b> ${g.when}</p></div>`;
 
 const ld = {
@@ -59,16 +60,16 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>WERTlab — автосервис BMW премиум-класса в Ижевске</title>
-<meta name="description" content="Обслуживание и ремонт BMW, Porsche, Range Rover, Li Auto и Zeekr в Ижевске. Диагностика до начала ремонта, смета согласуется заранее. Буммашевская, 3а.">
+<title>ВертЛаб — автосервис BMW премиум-класса в Ижевске</title>
+<meta name="description" content="Обслуживание и ремонт BMW, Lixiang, Zeekr и Mercedes-Benz в Ижевске. Диагностика до начала ремонта, смета согласуется заранее. Буммашевская, 3а.">
 <meta name="theme-color" content="#09090c">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="${SITE}">
-<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="WERTlab">
-<meta property="og:title" content="WERTlab — автосервис премиум-класса в Ижевске"><meta property="og:description" content="BMW, Porsche, Range Rover, Li Auto и Zeekr. Диагностика, ТО и ремонт. Запись онлайн и в Telegram.">
-<meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:site_name" content="ВертЛаб">
+<meta property="og:title" content="ВертЛаб — автосервис премиум-класса в Ижевске"><meta property="og:description" content="BMW, Lixiang, Zeekr и Mercedes-Benz. Диагностика, ТО и ремонт. Запись онлайн и в Telegram.">
+<meta property="og:url" content="${SITE}"><meta property="og:image" content="${SITE}img/og.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Jost:wght@600&display=swap">
 <link rel="preload" as="image" href="img/hero-1200.webp" imagesrcset="img/hero-600.webp 600w, img/hero-1200.webp 1200w" imagesizes="(max-width:1100px) 100vw, 560px" fetchpriority="high">
@@ -79,7 +80,7 @@ const html = `<!doctype html>
 <body>
 <a class="skip" href="#main">Перейти к содержанию</a>
 <header class="nav" id="nav"><div class="wrap nav-in">
-<a href="#top" class="brand" aria-label="WERTlab, на главную">${logo()}</a>
+<a href="#top" class="brand" aria-label="ВертЛаб, на главную">${logo()}</a>
 <nav class="nav-links" aria-label="Основное меню">${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
 <a class="nav-phone" href="tel:${C.phone}">${I.phone}<span>${C.phoneText}</span></a>
 <a class="btn btn-sm nav-cta" href="#booking"><span>Записаться</span></a>
@@ -97,10 +98,10 @@ const html = `<!doctype html>
 <div class="hero-copy">
 <p class="status rv" data-status><i></i><span>${C.hoursText}</span></p>
 <h1 class="rv">Автосервис<br><em>премиум-класса</em></h1>
-<p class="lead rv">Обслуживание и ремонт BMW, Porsche, Range Rover, Li Auto и Zeekr в Ижевске</p>
+<p class="lead rv">Обслуживание и ремонт BMW, Lixiang, Zeekr и Mercedes-Benz в Ижевске</p>
 <div class="actions rv"><a class="btn" href="#booking"><span>Записаться на сервис</span>${I.arrow}</a><a class="btn btn-ghost" href="#prices"><span>Цены на работы</span></a></div>
 </div>
-<figure class="hero-photo">${pic('hero', [600, 1200], 'Чёрный BMW 5 серии с номером WERTLAB 18', '(max-width:1100px) 100vw, 560px', { lazy: false })}<span class="plate" aria-hidden="true"><span class="pl-main">WERTLAB</span><span class="pl-reg"><b>18</b><small>RUS<i></i></small></span></span></figure>
+<figure class="hero-photo">${pic('hero', [600, 1200], 'Чёрный BMW 5 серии с номером ВЕРТЛАБ 18', '(max-width:1100px) 100vw, 560px', { lazy: false })}<span class="plate" aria-hidden="true"><span class="pl-main">ВЕРТЛАБ</span><span class="pl-reg"><b>18</b><small>RUS<i></i></small></span></span></figure>
 </div>
 <div class="wrap hero-bar"><ul class="feats">
 <li>${I.scan}<span><b>Диагностика</b>до начала ремонта</span></li>
@@ -110,8 +111,10 @@ const html = `<!doctype html>
 </section>
 
 <section class="intro section"><div class="wrap intro-grid">
-<p class="statement rv">WERTlab — сервис, где <em>BMW</em> — основная специализация. Мы также обслуживаем Porsche, Range Rover, Li Auto и Zeekr и знаем, как устроены эти автомобили.</p>
-<dl class="facts rv"><div><dt>10+ лет</dt><dd>опыта команды в ремонте автомобилей</dd></div><div><dt>5 марок</dt><dd>в постоянной работе, BMW — основная</dd></div><div><dt>${C.rating.value}</dt><dd><a href="${C.map2gis}" target="_blank" rel="noopener">рейтинг на ${C.rating.source}</a> по ${C.rating.count} отзывам</dd></div></dl>
+<div class="about rv"><p class="statement">ВертЛаб — сервис, где <em>BMW</em> — основная специализация.</p>
+<p>Специфика нашей работы — честность, качество и прозрачность работ. Каждый этап ремонта сопровождается видеоотчётом в мессенджер.</p>
+<p>Мы также обслуживаем Lixiang, Zeekr, Mercedes-Benz и знаем, как устроены эти автомобили.</p></div>
+<dl class="facts rv"><div><dt>10+ лет</dt><dd>опыта команды в ремонте автомобилей</dd></div><div><dt>4 марки</dt><dd>в постоянной работе, BMW — основная</dd></div><div><dt>${C.rating.value}</dt><dd><a href="${C.map2gis}" target="_blank" rel="noopener">рейтинг на ${C.rating.source}</a> по ${C.rating.count} отзывам</dd></div></dl>
 </div>
 <div class="wrap brands rv" aria-label="Марки на обслуживании">${C.brands.map((b, i) => `<span class="${i ? '' : 'main'}">${b}</span>`).join('')}</div>
 </section>
@@ -120,10 +123,11 @@ const html = `<!doctype html>
 <div class="head rv"><h2>Чем мы <em>занимаемся</em></h2><p>Каждое направление начинается с диагностики. Работы и запчасти согласуем заранее.</p></div>
 <div class="tiles">${tiles.map((x, i) => `<a class="tile t${i} rv" href="#prices" data-cat="${x.cat}"><figure class="ph">${pic(x.img, [720, 1440], x.alt, i % 3 === 0 ? '(max-width:760px) 100vw, (max-width:1100px) 50vw, 58vw' : '(max-width:760px) 100vw, (max-width:1100px) 50vw, 42vw')}</figure>
 <div class="tile-body"><h3>${x.name}</h3><p>${x.text}</p><span class="tile-foot"><b>от ${money(minPrice(G(x.cat)))}</b><span class="tile-go"><span>Цены и запись</span><i>${I.arrow}</i></span></span></div></a>`).join('')}</div>
+<p class="statement focus rv">Мы занимаемся обслуживанием, ремонтом и дооснащением автомобилей <em>BMW</em>, включая электронику, ходовую часть, двигатели, АКПП и развал-схождение.</p>
 </div></section>
 
 <section class="section prices-sec" id="prices"><div class="wrap">
-<div class="head rv"><h2>Стоимость <em>работ</em></h2><p>Цена за работу, без учёта запчастей. Итоговую сумму называем до начала ремонта. Нажмите на работу, чтобы записаться.</p></div>
+<div class="head rv"><h2>Стоимость <em>работ</em></h2><p>Цена за работу, без учёта запчастей и расходных материалов. Итоговую сумму называем до начала ремонта. Нажмите на работу, чтобы записаться.</p></div>
 <div class="pl rv">
 <div class="pl-side">
 <label class="pl-search">${I.search}<input type="search" id="pl-q" placeholder="Найти работу" autocomplete="off" aria-label="Поиск по прайсу"></label>
@@ -139,16 +143,16 @@ const html = `<!doctype html>
 <ol class="steps">
 <li class="rv"><span class="step-ico">${I.scan}</span><h3>Диагностика</h3><p>Находим причину и показываем, что требует внимания.</p></li>
 <li class="rv"><span class="step-ico">${I.doc}</span><h3>Смета</h3><p>Согласуем список работ, запчасти и итоговую сумму.</p></li>
-<li class="rv"><span class="step-ico">${I.tool}</span><h3>Ремонт</h3><p>Выполняем только то, о чём договорились.</p></li></ol>
+<li class="rv"><span class="step-ico">${I.tool}</span><h3>Ремонт</h3><p>Выполняем только то, о чём договорились. Видеоотчёт о каждом этапе присылаем в мессенджер.</p></li></ol>
 </div></section>
 
 <section class="section" id="studio"><div class="wrap">
 <div class="head rv"><h2>Сервис <em>изнутри</em></h2><p>Пока идёт работа, можно подождать в клиентской зоне с кофе и Wi-Fi.</p></div>
 <div class="mosaic">
-<figure class="ph m1 rv">${pic('studio-lounge', [720, 1440], 'Клиентская зона WERTlab', '(max-width:760px) 100vw, 58vw')}<figcaption>Клиентская зона</figcaption></figure>
+<figure class="ph m1 rv">${pic('studio-lounge', [720, 1440], 'Клиентская зона ВертЛаб', '(max-width:760px) 100vw, 58vw')}<figcaption>Клиентская зона</figcaption></figure>
 <figure class="ph m2 rv">${pic('studio-workshop', [600, 1080], 'Рабочие посты с подъёмниками', '(max-width:760px) 50vw, 42vw')}<figcaption>Рабочие посты</figcaption></figure>
 <figure class="ph m3 rv">${pic('studio-waiting', [720, 1440], 'Зона ожидания', '(max-width:760px) 50vw, 42vw')}<figcaption>Зона ожидания</figcaption></figure>
-<figure class="ph m4 rv">${pic('studio-facade', [720, 1440], 'Здание WERTlab на Буммашевской, 3а', '(max-width:760px) 50vw, 58vw')}<figcaption>Буммашевская, 3а</figcaption></figure>
+<figure class="ph m4 rv">${pic('studio-sign', [720, 1440], 'Вывеска ВертЛаб на здании, Буммашевская, 3а', '(max-width:760px) 100vw, 58vw')}<figcaption>Буммашевская, 3а</figcaption></figure>
 </div></div></section>
 
 <section class="section book" id="booking"><div class="wrap book-grid">
@@ -188,11 +192,11 @@ const html = `<!doctype html>
 </main>
 
 <footer class="foot"><div class="wrap"><div class="foot-grid">
-<a href="#top" class="brand foot-logo" aria-label="WERTlab, наверх">${logo()}</a>
+<a href="#top" class="brand foot-logo" aria-label="ВертЛаб, наверх">${logo()}</a>
 <div><h4>Контакты</h4><p><a href="tel:${C.phone}">${C.phoneText}</a><a href="${C.map2gis}" target="_blank" rel="noopener">${C.city}, Буммашевская, 3а</a><span>${C.hoursText}</span></p></div>
 <div><h4>Разделы</h4><p>${nav.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</p></div>
 <div><h4>Марки</h4><p>${C.brands.join(', ')}</p></div></div>
-<div class="foot-base"><span>© ${new Date().getFullYear()} WERTlab</span><span>Цены на сайте предварительные и не являются публичной офертой</span></div></div></footer>
+<div class="foot-base"><span>© ${new Date().getFullYear()} ВертЛаб</span><span>Цены на сайте предварительные и не являются публичной офертой</span></div></div></footer>
 
 <div class="dock" id="dock"><a class="btn btn-ghost" href="tel:${C.phone}">${I.phone}<span>Позвонить</span></a><a class="btn" href="#booking"><span>Записаться</span></a></div>
 <script>window.WL={api:${JSON.stringify(API)},groups:${JSON.stringify(groups.map(g => ({ id: g.id, short: g.short, name: g.name })))},hours:${JSON.stringify(C.hours)},tz:${C.tzOffset}}</script>
@@ -201,4 +205,5 @@ const html = `<!doctype html>
 </html>
 `;
 fs.writeFileSync(path.join(root, 'index.html'), html);
+fs.writeFileSync(path.join(root, 'favicon.svg'), iconSvg());
 console.log('index.html', html.length, 'bytes; api =', API || '(none)');
