@@ -98,7 +98,7 @@ h2{font-size:clamp(34px,4.2vw,62px);line-height:1.04}
 .hero em{white-space:nowrap}
 .js .hero h1.rv{transition-delay:.08s}.js .hero .lead.rv{transition-delay:.18s}.js .hero .actions.rv{transition-delay:.28s}
 .hero-photo{width:100%;border-radius:var(--r);overflow:hidden;box-shadow:0 24px 60px -32px #0009,0 0 0 1px #ffffff14}
-.hero-photo img{display:block;width:100%;height:auto;aspect-ratio:auto 1250/740;animation:photoIn 1.4s var(--ease) both}
+.hero-photo img{display:block;width:100%;height:auto;aspect-ratio:auto 4/3;animation:photoIn 1.4s var(--ease) both}
 @keyframes photoIn{from{opacity:0}}
 .hero-bar{display:flex;align-items:center;flex-wrap:wrap;gap:24px 48px;padding:24px 0 28px;border-top:1px solid var(--line);font-size:15px;color:#fafafab8}
 .feats{display:flex;gap:24px 48px;flex-wrap:wrap}
